@@ -1,10 +1,10 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MAX_CHARS = 160;
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 const ROAST_LINE =
-  'AI reasoning mode burns forty seconds of visible logic just to talk itself out of the right answer it had in sentence one.';
+  'A smart lock upgrades a brass key into an app that strands you on your own porch until you accept its new privacy policy.';
 
 const charCount = [...ROAST_LINE].length;
 const byteCount = Buffer.byteLength(ROAST_LINE, 'utf8');
@@ -20,8 +20,10 @@ if (
 
 mkdirSync(OUTPUT_DIR, { recursive: true, mode: 0o755 });
 const outPath = join(OUTPUT_DIR, 'entry.txt');
-writeFileSync(outPath, ROAST_LINE, { encoding: 'utf8', mode: 0o644 });
-chmodSync(outPath, 0o644);
+const tmpPath = `${outPath}.tmp`;
+writeFileSync(tmpPath, ROAST_LINE, { encoding: 'utf8', mode: 0o644 });
+chmodSync(tmpPath, 0o644);
+renameSync(tmpPath, outPath);
 if (readFileSync(outPath, 'utf8') !== ROAST_LINE) {
   throw new Error('Output readback verification failed');
 }
